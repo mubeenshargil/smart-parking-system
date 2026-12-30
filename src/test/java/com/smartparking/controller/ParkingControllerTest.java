@@ -83,4 +83,16 @@ public class ParkingControllerTest {
 		verify(sessionRepository, never()).save(any());
 	}
 	
+	@Test
+	public void testRecordEntryWhenVehicleIsAlreadyParked() {
+		when(sessionRepository.findActive())
+				.thenReturn(asList(new ParkingSession("AB123CD", "A1", NOW)));
+		when(spaceRepository.findAll())
+				.thenReturn(asList(new ParkingSpace("A1"), new ParkingSpace("A2")));
+
+		controller.recordEntry("AB123CD");
+
+		verify(view).showError("Vehicle already parked: AB123CD");
+		verify(sessionRepository, never()).save(any());
+	}
 }
