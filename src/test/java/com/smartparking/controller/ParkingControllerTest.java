@@ -21,6 +21,10 @@ import com.smartparking.repository.ParkingSessionRepository;
 import com.smartparking.repository.ParkingSpaceRepository;
 import com.smartparking.view.ParkingView;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 public class ParkingControllerTest {
 
 	private static final Instant NOW = Instant.parse("2026-01-01T10:00:00Z");
@@ -64,4 +68,19 @@ public class ParkingControllerTest {
 		order.verify(sessionRepository).save(expected);
 		order.verify(view).showSessionStarted(expected);
 	}
+	
+
+	@Test
+	public void testRecordEntryWhenNoSpaceIsFree() {
+		when(sessionRepository.findActive())
+				.thenReturn(asList(new ParkingSession("OTHER", "A1", NOW)));
+		when(spaceRepository.findAll())
+				.thenReturn(asList(new ParkingSpace("A1")));
+
+		controller.recordEntry("AB123CD");
+
+		verify(view).showError("No parking space available");
+		verify(sessionRepository, never()).save(any());
+	}
+	
 }
