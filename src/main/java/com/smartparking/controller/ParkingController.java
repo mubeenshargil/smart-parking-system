@@ -1,7 +1,10 @@
 package com.smartparking.controller;
 
 import java.time.Clock;
+import java.util.List;
 
+import com.smartparking.model.ParkingSession;
+import com.smartparking.model.ParkingSpace;
 import com.smartparking.repository.ParkingSessionRepository;
 import com.smartparking.repository.ParkingSpaceRepository;
 import com.smartparking.view.ParkingView;
@@ -22,5 +25,20 @@ public class ParkingController {
 	}
 
 	public void recordEntry(String plate) {
+		List<ParkingSession> active = sessionRepository.findActive();
+		spaceRepository.findAll().stream()
+				.filter(space -> isFree(space, active))
+				.findFirst()
+				.ifPresent(space -> startSession(plate, space));
+	}
+
+	private boolean isFree(ParkingSpace space, List<ParkingSession> active) {
+		return active.stream().noneMatch(session -> session.spaceId().equals(space.id()));
+	}
+
+	private void startSession(String plate, ParkingSpace space) {
+		ParkingSession session = new ParkingSession(plate, space.id(), clock.instant());
+		sessionRepository.save(session);
+		view.showSessionStarted(session);
 	}
 }
