@@ -29,7 +29,9 @@ public class ParkingController {
 		spaceRepository.findAll().stream()
 				.filter(space -> isFree(space, active))
 				.findFirst()
-				.ifPresent(space -> startSession(plate, space));
+				.ifPresentOrElse(
+						space -> startSession(plate, space),
+						() -> view.showError("No parking space available"));
 	}
 
 	private boolean isFree(ParkingSpace space, List<ParkingSession> active) {
